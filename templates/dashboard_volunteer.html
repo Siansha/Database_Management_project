@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-route" style="margin-right: 5px;"></i> Your Active Deliveries
+    </div>
+    
+    {% if data %}
+    <p style="font-weight: 600; color: var(--color-primary);">
+        You have {{ data | length }} active delivery assignment(s). Thank you for your service!
+    </p>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Delivery ID</th>
+                <th>Status</th>
+                <th>Pickup (Restaurant)</th>
+                <th>Dropoff (NGO)</th>
+                <th>Item & Qty</th>
+                <th>Scheduled Pickup</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row.delivery_id }}</td>
+                <td><span class="badge">{{ row.status }}</span></td>
+                <td>{{ row.restaurant_name }} ({{ row.pickup_location }})</td>
+                
+                <td>
+                    {% if row.dropoff_address %}
+                        {{ row.ngo_name }} ({{ row.dropoff_address.split(',')[0] }})
+                    {% else %}
+                        {{ row.ngo_name }} (Address Missing)
+                    {% endif %}
+                </td>
+                
+                <td>{{ row.item_name }} ({{ row.quantity }} units)</td>
+                <td>{{ row.donation_date.strftime('%Y-%m-%d') }} @ {{ row.pickup_time }}</td>
+                <td>
+                    {% if row.status == 'Scheduled' or row.status == 'In Transit' %}
+                        <form method="POST" action="{{ url_for('complete_delivery', delivery_id=row.delivery_id) }}" style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">
+                                <i class="fas fa-check-circle"></i> Complete Delivery
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #666;">Great job! You currently have no active deliveries. Time to relax or wait for a new assignment.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

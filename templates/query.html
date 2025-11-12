@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-brain" style="margin-right: 5px;"></i> Natural Language Query (NLQ) Module
+    </div>
+    <p style="color: #666; margin-bottom: 20px;">Ask a plain-English question about the database (e.g., "Show me the contact info for all volunteers who completed a delivery yesterday").</p>
+    
+        {% if not cohere_enabled %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> The NL Query module is **disabled** because the Cohere API Key is not configured in the `.env` file.
+    </div>
+    {% endif %}
+    
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <textarea id="nl_query" name="nl_query" rows="2" placeholder="Enter your query here..." required>{{ nl_query }}</textarea>
+        </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 10px;" {% if not cohere_enabled %}disabled{% endif %}>
+            <i class="fas fa-search" style="margin-right: 8px;"></i> Convert & Execute Query
+        </button>
+    </form>
+</div>
+
+{% if generated_sql %}
+<div class="card animated-card" style="margin-top: 20px; border-left: 5px solid var(--color-secondary);">
+    <div class="card-header">Generated SQL</div>
+    <div class="code-box">{{ generated_sql }}</div>
+</div>
+{% endif %}
+
+{% if error_message %}
+<div class="alert alert-danger animated-card">
+    <i class="fas fa-times-circle"></i> Error: {{ error_message }}
+</div>
+{% elif results %}
+<div class="card animated-card" style="margin-top: 20px;">
+    <div class="card-header">
+        <i class="fas fa-table" style="margin-right: 5px;"></i> Query Results ({{ results | length }} Row{{ 's' if results | length != 1 else '' }})
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                    <th>{{ col | replace('_', ' ') | title }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results %}
+                <tr>
+                    {% for col in columns %}
+                    <td>{{ row[col] }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% elif generated_sql and not results %}
+<div class="alert alert-info animated-card">
+    <i class="fas fa-info-circle"></i> Query executed successfully but returned no results.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Simple check to disable the button if API key is missing
+    // CORRECTED: Ensure the rendered value is a valid JS boolean (true/false)
+//     const openaiEnabled = {{ 'true' if openai_enabled else 'false' | safe }};
+    const cohereEnabled = "{{ 'true' if cohere_enabled else 'false' }}";
+if (cohereEnabled === "false") {
+    document.querySelector('button[type="submit"]').disabled = true;
+}
+
+    if (!cohereEnabled) {
+        document.querySelector('button[type="submit"]').disabled = true;
+    }
+</script>
+{% endblock %}

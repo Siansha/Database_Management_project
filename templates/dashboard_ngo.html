@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="grid-3">
+    {% set ngo_stats = data | selectattr('status', '==', 'Delivered') | list %}
+    {% set pending_donations = data | selectattr('status', '==', 'Pending') | list %}
+    {% set accepted_donations = data | selectattr('status', '==', 'Accepted') | list %}
+    
+    <div class="card animated-card" style="background-color: #AEE1CD40;">
+        <div class="card-header">Total Completed Donations</div>
+        <h3 style="font-size: 2.5rem; color: var(--color-success);">{{ ngo_stats | length }}</h3>
+    </div>
+    <div class="card animated-card" style="background-color: #A8D8EA40;">
+        <div class="card-header">Active Donations (Accepted)</div>
+        <h3 style="font-size: 2.5rem; color: #004085;">{{ accepted_donations | length }}</h3>
+    </div>
+    <div class="card animated-card" style="background-color: #FBC4AB40;">
+        <div class="card-header">New Donations (Pending)</div>
+        <h3 style="font-size: 2.5rem; color: var(--color-danger);">{{ pending_donations | length }}</h3>
+    </div>
+</div>
+
+<hr style="border: 0; border-top: 1px solid #ddd; margin: 30px 0;">
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-history" style="margin-right: 5px;"></i> Donation History
+    </div>
+    
+    {% if data %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Donation ID</th>
+                <th>Date</th>
+                <th>Restaurant</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Pickup Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row.donation_id }}</td>
+                <td>{{ row.donation_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ row.restaurant_name }}</td>
+                <td>{{ row.item_name }}</td>
+                <td>{{ row.quantity }}</td>
+                <td><span class="badge">{{ row.status }}</span></td>
+                <td>{{ row.pickup_time if row.pickup_time else 'N/A' }}</td>
+                <td>
+                    {% if row.status == 'Pending' %}
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem; background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));" disabled>
+                            <i class="fas fa-check"></i> Accept (Requires backend call)
+                        </button>
+                    {% elif row.status == 'Accepted' %}
+                         <form method="POST" action="{{ url_for('assign_delivery', donation_id=row.donation_id) }}" style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">
+                                <i class="fas fa-truck-moving"></i> Assign Delivery
+                            </button>
+                        </form>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #666;">No donations recorded for your NGO.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

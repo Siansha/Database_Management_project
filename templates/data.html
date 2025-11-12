@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-list-ul" style="margin-right: 5px;"></i> Select a Pre-Defined View
+    </div>
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+        {% for key, name in view_map.items() %}
+            <a href="{{ url_for('data_view', view=key) }}" 
+               class="btn {% if key == selected_view %}btn-primary{% else %}btn-secondary{% endif %}"
+               style="padding: 8px 15px;">
+                {{ name | replace('View', ' ') | replace('DonationsByNGO', 'NGO Stats') | replace('PendingDeliveries', 'Pending Deliveries') | replace('RestaurantDonationStats', 'Restaurant Stats') | replace('UrgentFoodItems', 'Urgent Items') | replace('VolunteerPerformance', 'Volunteer Performance') }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #ddd; margin: 10px 0;">
+
+    <div class="card-header" style="margin-top: 20px; color: var(--color-text);">
+        Viewing: <span style="color: var(--color-primary); font-weight: 700;">{{ view_name }}</span>
+    </div>
+    
+    {% if error %}
+    <div class="alert alert-danger">Database Error: {{ error }}</div>
+    {% elif data %}
+    <p style="color: #666; font-size: 0.9rem;">Showing first 100 rows.</p>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    {% for col in data_cols %}
+                    <th>{{ col | replace('_', ' ') | title }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    {% for col in data_cols %}
+                        <td>
+                            {% if row[col] is not none %}
+                                {% if row[col] is sameas true %}
+                                    <span class="badge badge-accepted">TRUE</span>
+                                {% elif row[col] is sameas false %}
+                                    <span class="badge badge-rejected">FALSE</span>
+                                {% else %}
+                                    {{ row[col] }}
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: #666;">The selected view returned no data.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

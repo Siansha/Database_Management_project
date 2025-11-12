@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="grid-3">
+    <div class="card animated-card" style="grid-column: span 1; background-color: #E0BBE440;">
+        <div class="card-header">
+            <i class="fas fa-bolt" style="margin-right: 5px;"></i> Active MySQL Triggers ({{ triggers | length }})
+        </div>
+        {% if triggers %}
+        <table class="data-table" style="border-spacing: 0; margin-top: 0;">
+            <thead>
+                <tr>
+                    <th style="background-color: var(--color-primary); color: white; border-radius: 8px 0 0 0;">Trigger</th>
+                    <th style="background-color: var(--color-primary); color: white; border-radius: 0 8px 0 0;">Table</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trigger in triggers %}
+                <tr style="box-shadow: none;">
+                    <td style="font-size: 0.9rem; padding: 8px 10px;">{{ trigger.TRIGGER_NAME }}</td>
+                    <td style="font-size: 0.9rem; padding: 8px 10px;">{{ trigger.EVENT_OBJECT_TABLE }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No active triggers found in the database schema.</p>
+        {% endif %}
+    </div>
+
+    <div class="card animated-card" style="grid-column: span 2;">
+        <div class="card-header">
+            <i class="fas fa-clipboard-list" style="margin-right: 5px;"></i> System Audit Logs (Last 100 Entries)
+            <a href="#" class="btn btn-secondary" style="float: right; padding: 5px 10px; font-size: 0.8rem;">
+                <i class="fas fa-file-csv"></i> Export CSV
+            </a>
+        </div>
+        
+        {% if logs %}
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>User / Item ID</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in logs %}
+                    <tr>
+                        <td>{{ row.log_id }}</td>
+                        <td>{{ row.timestamp }}</td>
+                        <td>{{ row.user_id if row.user_id else row.donation_id or 'System' }}</td>
+                        <td>{{ row.action }}</td>
+                        <td><span class="badge">{{ row.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: #666;">The AUDITLOG table is currently empty.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

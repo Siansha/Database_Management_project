@@ -1,0 +1,36 @@
+# .gitignore
+
+# -----------------
+# 1. Environment and Security (MUST BE IGNORED)
+# -----------------
+# Python virtual environment
+/venv/
+# Flask session storage (if used)
+/.flask_session/
+# Environment variables/secrets
+.env
+secret.py
+apikey_openai.txt 
+full_demo.sql.txt
+demo.sql
+
+# -----------------
+# 2. Python and OS Specific Files
+# -----------------
+# Byte-compiled Python files
+__pycache__/
+*.pyc
+# OS generated files
+.DS_Store
+Thumbs.db
+# Testing logs/coverage reports
+.pytest_cache/
+htmlcov/
+*.log
+# Temp files
+*.bak
+
+# -----------------
+# 3. IDE/Editor Files (VS Code)
+# -----------------
+.vscode/

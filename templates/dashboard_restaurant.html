@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-plus-circle" style="margin-right: 5px;"></i> Create New Donation
+    </div>
+
+    <form method="POST" action="{{ url_for('add_donation') }}" class="grid-3" style="gap: 15px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="item_name">Food Item Name</label>
+            <input type="text" id="item_name" name="item_name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Quantity (Units)</label>
+            <input type="number" id="quantity" name="quantity" min="1" required>
+        </div>
+
+        <div class="form-group">
+            <label for="expiry_date">Expiry Date</label>
+            <input type="date" id="expiry_date" name="expiry_date" required>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="2"></textarea>
+        </div>
+
+        <div class="form-group checkbox-group" style="align-self: end;">
+            <input type="checkbox" id="is_perishable" name="is_perishable" style="margin-right: 8px;">
+            <label for="is_perishable" style="margin-bottom: 0;">Is Perishable?</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="align-self: end; grid-column: span 3;">
+            <i class="fas fa-hand-holding-heart" style="margin-right: 8px;"></i> Offer Food Donation
+        </button>
+    </form>
+</div>
+
+<hr style="border: 0; border-top: 1px solid #ddd; margin: 30px 0;">
+
+<div class="card animated-card">
+    <div class="card-header">
+        <i class="fas fa-boxes" style="margin-right: 5px;"></i> Your Active Food Items & Donations
+    </div>
+
+    {% if data %}
+    <div style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item ID</th>
+                    <th>Name</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Perishable</th>
+                    <th>Donation Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td>{{ row.item_id }}</td>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.quantity }}</td>
+                    <td>{{ row.expiry_date.strftime('%Y-%m-%d') if row.expiry_date else 'N/A' }}</td>
+
+                    <td>
+                        <span class="badge badge-{{ 'perishable' if row.is_perishable else 'non-perishable' }}">
+                            {{ 'Yes' if row.is_perishable else 'No' }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if row.donation_status %}
+                            <span class="badge badge-{{ row.donation_status | lower }}">{{ row.donation_status }}</span>
+                        {% else %}
+                            <span class="badge badge-pending">Not Offered</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if row.donation_status in ('Pending', 'Accepted') %}
+                        <form method="POST" action="{{ url_for('assign_delivery', donation_id=row.donation_id) }}"
+                            style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary" style="padding:5px 10px;font-size:0.8rem;">
+                                <i class="fas fa-truck-moving"></i> Assign Volunteer
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted-small" style="font-size:0.85rem;">No action</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color:#666;">You currently have no food items listed or active donations.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.badge-perishable {
+    /* Blush Pink with opacity */
+    background-color: rgba(251, 196, 171, 0.5); 
+    color: var(--color-text); 
+}
+
+.badge-non-perishable {
+    /* Mint with opacity */
+    background-color: rgba(174, 225, 205, 0.5); 
+    color: var(--color-text);
+}
+
+.text-muted-small {
+    color: #999;
+}
+/* Animations */
+.animated-card {
+  animation: fadeInUp 0.6s ease;
+}
+@keyframes fadeInUp {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* Data Table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Poppins', sans-serif;
+}
+.data-table th, .data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+}
+.data-table thead {
+  background-color: #E0BBE4;
+  color: white;
+}
+.data-table tbody tr:nth-child(even) {
+  background-color: #F9F9F9;
+}
+.data-table tbody tr:hover {
+  background-color: #AEE1CD40;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg,#C8A2C8,#A8D8EA);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg,#AEE1CD,#E0BBE4);
+}
+.btn-secondary {
+  background: #A8D8EA;
+  border: none;
+  color: #333;
+  border-radius: 6px;
+}
+.btn-secondary:hover {
+  background: #AEE1CD;
+}
+
+/* Form Grid */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+.form-group input, .form-group textarea {
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+}
+</style>
+{% endblock %}
